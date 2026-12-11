@@ -1,0 +1,78 @@
+import { describe, expect, it } from "vitest";
+import { findDatesInLine, findTime, pickReportDateTime } from "../header";
+import { buildLines } from "../lines";
+import { tokenMatch, parseNumber } from "../text";
+import { normalizeUnit } from "../units";
+import { computeStatus, parseReference, parseValueAt } from "../values";
+
+const TODAY = new Date("2026-12-11T12:00:00Z");
+
+describe("buildLines", () => {
+  it("rebuilds rows and marks wide gaps as columns", () => {
+    const h = 10;
+    const word = (text: string, x: number, y: number) => ({ text, x0: x, x1: x + text.length * 6, y0: y, y1: y + h });
+    const lines = buildLines([
+      word("13.5", 200, 21),
+      word("Hemoglobin", 10, 20),
+      word("g/dL", 300, 19),
+      word("Platelet", 10, 40),
+      word("Count", 62, 41),
+      word("250", 200, 40),
+    ]);
+    expect(lines).toEqual(["Hemoglobin   13.5   g/dL", "Platelet Count   250"]);
+  });
+});
+
+describe("dates and times", () => {
+  it("prefers the report date over birth and collection dates", () => {
+    const r = pickReportDateTime(
+      ["DOB: 01/02/1980", "Collected: 10/11/2026 08:00 AM", "Reported on: 11/11/2026 05:30 PM"],
+      { today: TODAY, dayFirst: true },
+    );
+    expect(r).toEqual({ date: "2026-11-11", time: "17:30" });
+  });
+
+  it("switches to month-first when the day cannot be a month", () => {
+    expect(findDatesInLine("Date: 12/25/2025", 0, { today: TODAY, dayFirst: true })[0]?.iso).toBe("2025-12-25");
+  });
+
+  it("ignores dates in the future", () => {
+    expect(findDatesInLine("Valid till 01/01/2030", 0, { today: TODAY, dayFirst: true })).toHaveLength(0);
+  });
+
+  it("reads 12-hour times", () => {
+    expect(findTime("at 12:05 AM")).toBe("00:05");
+    expect(findTime("at 9.40 pm")).toBe("21:40");
+  });
+});
+
+describe("values and flags", () => {
+  it("parses numbers with Indian grouping and decimal commas", () => {
+    expect(parseNumber("1,50,000")).toBe(150000);
+    expect(parseNumber("13,5")).toBe(13.5);
+    expect(parseNumber("7,500")).toBe(7500);
+  });
+
+  it("reads comparators", () => {
+    const v = parseValueAt("<0.5 mg/L", { allowRange: false, bloodGroup: false });
+    expect(v).toMatchObject({ text: "<0.5", numeric: 0.5, kind: "comparator" });
+  });
+
+  it("uses sex-specific ranges", () => {
+    const ref = parseReference("M: 13.0-17.0  F: 12.0-15.0");
+    const base = { valueText: "12.5", numeric: 12.5, kind: "number" as const, reference: ref, flag: null };
+    expect(computeStatus({ ...base, sex: "male" })).toBe("Low");
+    expect(computeStatus({ ...base, sex: "female" })).toBe("Normal");
+  });
+
+  it("does not fuzzy-match short codes", () => {
+    expect(tokenMatch("t3", "t4")).toBe(-1);
+    expect(tokenMatch("hemoglobn", "hemoglobin")).toBe(1);
+  });
+
+  it("standardises unit spellings", () => {
+    expect(normalizeUnit("mg/dl")).toBe("mg/dL");
+    expect(normalizeUnit("/cumm")).toBe("/µL");
+    expect(normalizeUnit("uIU/ml")).toBe("µIU/mL");
+  });
+});

@@ -1,0 +1,89 @@
+# Report Store: build progress
+
+This file is the hand-off between work sessions. The full requirements are in
+`docs/SPEC.md`. A session that resumes the build reads both files, continues
+from the first unchecked box, and ticks boxes as it finishes them.
+
+## Status
+
+**IN PROGRESS** (change to `DONE` when every box below is ticked)
+
+## Fixed facts (fill in as they become known)
+
+| Item | Value |
+|---|---|
+| Project folder | `C:\Users\misex\Downloads\projects\reportstore` |
+| Supabase project | _not created yet_ |
+| Supabase URL | _not created yet_ |
+| GitHub repo | _not created yet_ |
+| Vercel project | _not created yet_ |
+| Live URL | _not deployed yet_ |
+| Auto-resume task | `reportstore-resume` (scheduled task, hourly). Disable it when Status is DONE |
+
+## Checklist
+
+### 1. Setup
+- [x] Next.js 16.5 project created (TypeScript, Tailwind 4, ESLint, App Router, `src/`)
+- [x] Git repo initialised in the project folder (branch `main`)
+- [x] Auto-resume scheduled task created
+- [x] Spec completed (`docs/SPEC.md`, copy in Downloads)
+
+### 2. Sign-ins
+- [ ] GitHub CLI installed and signed in (`gh auth status`). Installed at `C:\Program Files\GitHub CLI\gh.exe`; sign-in waiting in the app's terminal tab
+- [x] Vercel CLI signed in (`npx vercel whoami`)
+- [ ] Supabase connector connected (status was "pending")
+
+### 3. App foundation
+- [x] Dependencies installed
+- [ ] shadcn/ui initialised (done), theme tokens, fonts
+- [ ] App shell: Home, Scan, Records, Trends, Settings tabs (bottom bar on phone, rail on tablet/PC)
+- [ ] Supabase clients (browser, server, proxy) and auth pages (sign in, sign up, sign out)
+
+### 4. Database (Supabase)
+- [ ] Project created (free plan, region ap-south-1)
+- [ ] Migration applied: tables, view, RLS, storage bucket + policies, limits, save RPC
+- [ ] Email confirmation turned off
+- [ ] Security advisor clean
+
+### 5. Extraction engine (`src/lib/extract/`)
+- [x] Test dictionary + categories
+- [x] Value / reference-range / flag parsing
+- [x] Date / time / hospital detection
+- [x] Line parser
+- [x] PDF text-layer reader + PDF-page OCR fallback
+- [x] Image preprocessing + Tesseract OCR
+- [x] Unit tests passing (`npm test`)
+
+### 6. Screens
+- [ ] Scan tab: upload / camera, progress, review-and-edit, save
+- [ ] Records tab: grouped & sorted table, filters, edit, delete
+- [ ] Trends tab: per-test history table + chart (one line per unit)
+- [ ] Export: CSV + Excel
+- [ ] Settings: profile, theme, delete-all-data, privacy notice
+- [ ] Home: summary, recent reports, flagged results
+- [ ] PWA manifest + icons
+
+### 7. Ship
+- [ ] Lint, type check, tests, production build all pass
+- [ ] Private GitHub repo created and pushed
+- [ ] Vercel project deployed to production with env vars
+- [ ] Vercel connected to GitHub for auto-deploy
+
+### 8. Verify
+- [ ] RLS isolation test (user A cannot read user B)
+- [ ] Browser check: phone, tablet, desktop sizes
+- [ ] Sample-report OCR check (made-up data only)
+- [ ] README written with run / deploy instructions
+- [ ] Status set to DONE and auto-resume task disabled
+
+## Notes for a resuming session
+- Never paste or print secrets. Supabase keys used by the app are only the public URL and the publishable (anon) key.
+- The `C:\` drive root contains an unrelated `.git`. Always run git inside this project folder.
+- Free tier only: no paid APIs. OCR runs in the browser (tesseract.js, pdf.js).
+- Next.js 16.5 has breaking changes. Read `node_modules/next/dist/docs/` before using an API you are unsure of (e.g. `proxy.ts` replaces `middleware.ts`).
+- If a step needs the user (a sign-in, a dashboard click), do every other step first, then stop and say exactly what is needed.
+
+## Log
+- Project scaffolded, git initialised, progress file created.
+- Spec v2 written. Packages installed, shadcn (Radix, preset nova) added.
+- Extraction engine written in `src/lib/extract/` with 28 passing unit tests.
