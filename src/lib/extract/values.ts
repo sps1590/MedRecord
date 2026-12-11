@@ -181,6 +181,48 @@ function earliest(s: string): Located<Reference> | null {
   return found[0];
 }
 
+const RANGE_PAIR_RE = /(\d[\d,]*(?:\.\d+)?)(\s*(?:-|–|to|~)\s*)(\d[\d,]*(?:\.\d+)?)/i;
+
+function decimals(t: string): number {
+  return /\.(\d+)$/.exec(t)?.[1].length ?? 0;
+}
+
+function insertPoint(t: string, places: number): string {
+  return `${t.slice(0, -places)}.${t.slice(-places)}`;
+}
+
+/**
+ * OCR often loses the decimal point in a printed range: "0.7-13" for "0.7-1.3", "39-6.1" for "3.9-6.1".
+ * Repairs the first range only when one bound keeps its decimals and the other clearly lost them;
+ * real ranges such as "4.0-11", "0-100" or South Asian "02 - 10" are left alone.
+ * Returns null when nothing changed.
+ */
+export function repairRangeDecimals(s: string): string | null {
+  const m = RANGE_PAIR_RE.exec(s);
+  if (!m) return null;
+  let low = m[1];
+  let high = m[3];
+
+  const dl = decimals(low);
+  const lowN = Number(low);
+  if (dl > 0 && lowN > 0 && /^\d+$/.test(high) && high.length > dl) {
+    const fixed = insertPoint(high, dl);
+    const fixedN = Number(fixed);
+    if (Number(high) / lowN > 10 && fixedN > lowN && fixedN / lowN < 10) high = fixed;
+  }
+
+  const dh = decimals(high);
+  const highN = Number(high);
+  if (dh > 0 && /^\d+$/.test(low) && low.length > dh && Number(low) > highN) {
+    const fixed = insertPoint(low, dh);
+    const fixedN = Number(fixed);
+    if (fixedN > 0 && fixedN < highN && highN / fixedN < 10) low = fixed;
+  }
+
+  if (low === m[1] && high === m[3]) return null;
+  return s.slice(0, m.index) + low + m[2] + high + s.slice(m.index + m[0].length);
+}
+
 // "M: 13-17", "Male 13-17", "Men - 0-15"; never the "m" of "mg" or the "f" of "fL".
 const MALE_RE = /\b(?:males?|men|m)\b\s*(?:[:\-=]\s*|(?=\d))/i;
 const FEMALE_RE = /\b(?:females?|women|f)\b\s*(?:[:\-=]\s*|(?=\d))/i;

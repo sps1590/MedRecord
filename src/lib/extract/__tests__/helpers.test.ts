@@ -3,9 +3,32 @@ import { findDatesInLine, findTime, pickReportDateTime } from "../header";
 import { buildLines } from "../lines";
 import { tokenMatch, parseNumber } from "../text";
 import { normalizeUnit } from "../units";
-import { computeStatus, parseReference, parseValueAt } from "../values";
+import { computeStatus, parseReference, parseValueAt, repairRangeDecimals } from "../values";
+import { parseReport } from "../parse-report";
 
 const TODAY = new Date("2026-12-11T12:00:00Z");
+
+describe("repairRangeDecimals", () => {
+  it("puts back decimal points OCR dropped", () => {
+    expect(repairRangeDecimals("0.7-13")).toBe("0.7-1.3");
+    expect(repairRangeDecimals("3.9-61 mmol")).toBe("3.9-6.1 mmol");
+    expect(repairRangeDecimals("39 - 6.1")).toBe("3.9 - 6.1");
+    expect(repairRangeDecimals("07-1.3")).toBe("0.7-1.3");
+  });
+
+  it("leaves real ranges alone", () => {
+    const real = ["13.0-17.0", "4.0-11", "3.5 - 10", "0-100", "0.0-5", "02 - 10", "1,50,000 - 4,00,000", "70-110", "< 200"];
+    for (const s of real) {
+      expect(repairRangeDecimals(s)).toBeNull();
+    }
+  });
+
+  it("asks for a check when a range was repaired", () => {
+    const r = parseReport(["Serum Creatinine   1.6   mg/dL   0.7-13","Haemoglobin   11.2   g/dL   13.0-17.0"], { today: TODAY });
+    expect(r.tests[0]).toMatchObject({ reference_value: "0.7-1.3", status: "High", confidence: "medium" });
+    expect(r.tests[1].confidence).toBe("high");
+  });
+});
 
 describe("buildLines", () => {
   it("rebuilds rows and marks wide gaps as columns", () => {

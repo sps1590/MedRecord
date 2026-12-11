@@ -10,6 +10,7 @@ import {
   parseReference,
   parseValueAt,
   polarity,
+  repairRangeDecimals,
   tidyReference,
   type ParsedValue,
   type Reference,
@@ -126,6 +127,8 @@ interface ParsedRemainder {
   unit: string | null;
   reference: Reference | null;
   referenceText: string | null;
+  /** A lost decimal point in the range was put back: the user should check it. */
+  repaired: boolean;
 }
 
 const LEADING_JUNK = /^[\s:=|\-–.,;)\]]+/;
@@ -186,6 +189,8 @@ function parseRemainder(rest: string, def: TestDefinition | null, ctx: Context):
     }
   }
 
+  const repairedAfter = repairRangeDecimals(after);
+  if (repairedAfter) after = repairedAfter;
   const reference = parseReference(after);
   if (!unit && reference) {
     const fu = findUnit(after);
@@ -198,6 +203,7 @@ function parseRemainder(rest: string, def: TestDefinition | null, ctx: Context):
     unit,
     reference,
     referenceText: reference ? tidyReference(after) : null,
+    repaired: repairedAfter !== null && reference !== null,
   };
 }
 
@@ -285,7 +291,7 @@ function parseCandidate(text: string, ctx: Context): ExtractedTest | null {
   }
 
   const complete = parsed.unit !== null || parsed.reference !== null || !!def.qualitative;
-  const confidence: Confidence = !nm.fuzzy && complete ? "high" : "medium";
+  const confidence: Confidence = !nm.fuzzy && complete && !parsed.repaired ? "high" : "medium";
   return finishTest(def, def.name, t.slice(0, nm.end), def.category, parsed, ctx, confidence);
 }
 
