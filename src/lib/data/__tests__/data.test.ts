@@ -125,3 +125,12 @@ describe("review draft", () => {
     expect(d.tests).toHaveLength(1);
   });
 });
+
+describe("typed test names", () => {
+  it("recognises usual spellings, not just the standard name", () => {
+    expect(updateTest(emptyTest(), { test_name: "Vitamin D" }, null)).toMatchObject({ test_type: "Vitamins & Minerals", unit: "ng/mL" });
+    expect(updateTest(emptyTest(), { test_name: "sgpt" }, null).test_type).toBe("Liver Function");
+    expect(updateTest(emptyTest(), { test_name: "Hb" }, null).test_type).toBe("Hematology");
+    expect(updateTest(emptyTest(), { test_name: "My own test" }, null).test_type).toBe("Other");
+  });
+});

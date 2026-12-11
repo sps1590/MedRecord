@@ -99,6 +99,28 @@ export function ScanFlow({ suggestions, startMode }: { suggestions: EditorSugges
     };
   }, []);
 
+  const startOver = useCallback(() => {
+    previewUrls.current.splice(0).forEach((u) => URL.revokeObjectURL(u));
+    hash.current = null;
+    setPicked([]);
+    setSaving(null);
+    setDuplicate(null);
+    setStep({ name: "pick" });
+  }, []);
+
+  // Next.js keeps this page alive (hidden) after navigating away. Once a report is saved and the
+  // page is hidden, clear it so the Scan tab opens fresh instead of on the saved report.
+  const saved = useRef(false);
+  useEffect(
+    () => () => {
+      if (saved.current) {
+        saved.current = false;
+        startOver();
+      }
+    },
+    [startOver],
+  );
+
   const track = (url: string) => {
     previewUrls.current.push(url);
     return url;
@@ -204,6 +226,8 @@ export function ScanFlow({ suggestions, startMode }: { suggestions: EditorSugges
         onStage: setSaving,
       });
       toast.success("Report saved", { description: "Its results were added to your records." });
+      saved.current = true;
+      setSaving("Opening the report…");
       router.push(`/records/${id}`);
       router.refresh();
     } catch (err) {
@@ -233,10 +257,7 @@ export function ScanFlow({ suggestions, startMode }: { suggestions: EditorSugges
           saving={saving}
           onSave={(d) => void save(d)}
           onCancel={() => {
-            if (window.confirm("Discard this report? Nothing has been saved yet.")) {
-              setPicked([]);
-              setStep({ name: "pick" });
-            }
+            if (window.confirm("Discard this report? Nothing has been saved yet.")) startOver();
           }}
           cancelLabel="Discard"
         />
@@ -245,8 +266,8 @@ export function ScanFlow({ suggestions, startMode }: { suggestions: EditorSugges
             <AlertDialogHeader>
               <AlertDialogTitle>This report may already be saved</AlertDialogTitle>
               <AlertDialogDescription>
-                The same file was saved on {duplicate ? formatDate(duplicate.dup.report_date) : ""} from{" "}
-                {duplicate?.dup.hospital_name}. Saving again adds its results twice.
+                This file is already in your records: the {duplicate?.dup.hospital_name} report dated{" "}
+                {duplicate ? formatDate(duplicate.dup.report_date) : ""}. Saving again adds its results twice.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

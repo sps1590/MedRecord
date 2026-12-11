@@ -1,6 +1,6 @@
 /** The editable form state used by the review screen (new scans and edits of saved reports). */
 import { evaluateResult } from "@/lib/extract/evaluate";
-import { TEST_BY_NAME } from "@/lib/extract/dictionary";
+import { findTestByName } from "@/lib/extract/dictionary";
 import type { Category, Confidence, ExtractedReport, Sex, TestStatus } from "@/lib/extract/types";
 import { normalizeUnit } from "@/lib/extract/units";
 import type { Json } from "@/lib/supabase/database.types";
@@ -37,9 +37,10 @@ export function newKey(): string {
   return `t${Date.now().toString(36)}${counter}`;
 }
 
-export function emptyTest(): DraftTest {
+/** A blank row. Pass a fixed key when the row is also rendered on the server. */
+export function emptyTest(key: string = newKey()): DraftTest {
   return {
-    key: newKey(),
+    key,
     test_type: "Other",
     test_name: "",
     raw_name: null,
@@ -54,7 +55,7 @@ export function emptyTest(): DraftTest {
 }
 
 export function emptyDraft(today: string): ReportDraft {
-  return { hospital_name: "", report_date: today, report_time: "", patient_name: "", notes: "", sex: null, tests: [emptyTest()] };
+  return { hospital_name: "", report_date: today, report_time: "", patient_name: "", notes: "", sex: null, tests: [emptyTest("first")] };
 }
 
 export function draftFromExtraction(r: ExtractedReport, today: string): ReportDraft {
@@ -94,7 +95,8 @@ export function draftFromStored(report: ReportRow, results: ResultRow[]): Report
     tests: [...results]
       .sort((a, b) => a.position - b.position)
       .map((r) => ({
-        key: newKey(),
+        // The stored id keeps the key the same on the server and in the browser.
+        key: r.id,
         test_type: r.test_type,
         test_name: r.test_name,
         raw_name: r.raw_name,
@@ -121,7 +123,7 @@ export function updateTest(test: DraftTest, patch: Partial<DraftTest>, sex: Sex 
   const next: DraftTest = { ...test, ...patch };
   if (patch.status !== undefined) next.statusAuto = false;
   if (patch.test_name !== undefined) {
-    const def = TEST_BY_NAME.get(patch.test_name.trim());
+    const def = findTestByName(patch.test_name);
     if (def) {
       next.test_type = def.category;
       if (!next.unit && def.unit) next.unit = def.unit;

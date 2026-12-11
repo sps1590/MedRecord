@@ -46,3 +46,4 @@ next-env.d.ts
 
 # made-up reports for manual testing
 /test-samples/
+/public/__test__/

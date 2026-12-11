@@ -194,7 +194,7 @@ export function findHospital(lines: string[], limit = 14): string | null {
 
 // ── Patient ────────────────────────────────────────────────
 
-const STOP_AFTER_NAME = /\s{2,}|\b(age|sex|gender|ref|refd|referred|id|date|mobile|phone|bill|reg|uhid|mrn|sample|specimen|visit|patient\s*id)\b|[|:]/i;
+const STOP_AFTER_NAME = /\s{2,}|\b(age|sex|gender|ref|refd|referred|id|date|mobile|phone|bill|reg|uhid|mrn|(?:sample|specimen)\s*(?:collected|collection|received|drawn|date|type|id|no|on)|visit|patient\s*id)\b|[|:]/i;
 
 export function findPatientName(lines: string[]): string | null {
   for (const line of lines.slice(0, 30)) {

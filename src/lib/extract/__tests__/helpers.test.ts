@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findDatesInLine, findTime, pickReportDateTime } from "../header";
+import { findDatesInLine, findPatientName, findTime, pickReportDateTime } from "../header";
 import { buildLines } from "../lines";
 import { tokenMatch, parseNumber } from "../text";
 import { normalizeUnit } from "../units";
@@ -27,6 +27,29 @@ describe("repairRangeDecimals", () => {
     const r = parseReport(["Serum Creatinine   1.6   mg/dL   0.7-13","Haemoglobin   11.2   g/dL   13.0-17.0"], { today: TODAY });
     expect(r.tests[0]).toMatchObject({ reference_value: "0.7-1.3", status: "High", confidence: "medium" });
     expect(r.tests[1].confidence).toBe("high");
+  });
+
+  it("asks for a check when a range is about ten times off for that test", () => {
+    const r = parseReport(
+      [
+        "Serum Creatinine   1.6   mg/dL   07-13",
+        "RBC Count   41   million/µL   45-55",
+        "TSH   2.8   µIU/mL   0.35-55",
+        "Total Cholesterol   190   mg/dL   < 200",
+        "ESR   28   mm/1st hr   0-10",
+        "Platelet Count   2,10,000   /µL   1,50,000 - 4,00,000",
+      ],
+      { today: TODAY },
+    );
+    const conf = Object.fromEntries(r.tests.map((t) => [t.test_name, t.confidence]));
+    expect(conf).toEqual({
+      "Serum Creatinine": "medium",
+      "RBC Count": "medium",
+      TSH: "medium",
+      "Total Cholesterol": "high",
+      ESR: "high",
+      "Platelet Count": "high",
+    });
   });
 });
 
@@ -97,5 +120,14 @@ describe("values and flags", () => {
     expect(normalizeUnit("mg/dl")).toBe("mg/dL");
     expect(normalizeUnit("/cumm")).toBe("/µL");
     expect(normalizeUnit("uIU/ml")).toBe("µIU/mL");
+  });
+});
+
+describe("findPatientName", () => {
+  it("stops at the next label but keeps names that contain a label word", () => {
+    expect(findPatientName(["Patient Name : Ms. Sample Person"])).toBe("Ms. Sample Person");
+    expect(findPatientName(["Name: Rahim Uddin   Age: 45 Y"])).toBe("Rahim Uddin");
+    expect(findPatientName(["Name: Rahim Uddin Sample Collected 12/11/2026"])).toBe("Rahim Uddin");
+    expect(findPatientName(["Patient Name: Karim Hasan Specimen Type Blood"])).toBe("Karim Hasan");
   });
 });

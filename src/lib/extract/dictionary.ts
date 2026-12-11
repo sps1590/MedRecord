@@ -16,6 +16,50 @@ export interface TestDefinition {
   urineVariant?: string;
 }
 
+/**
+ * Usual reference ranges, in each test's usual `unit`, for common numeric tests. Used only to spot
+ * readings that are about ten times off (a lost decimal point) and ask the user to check them.
+ */
+export const TYPICAL_RANGE: Record<string, readonly [low: number, high: number]> = {
+  Hemoglobin: [11, 18],
+  "RBC Count": [3.5, 6.5],
+  "WBC Count": [3000, 12000],
+  "Platelet Count": [140000, 450000],
+  Neutrophils: [40, 80],
+  Lymphocytes: [20, 45],
+  "Hematocrit (PCV)": [35, 55],
+  MCV: [78, 100],
+  MCH: [26, 34],
+  MCHC: [31, 37],
+  ESR: [0, 20],
+  "Fasting Blood Sugar": [3.9, 6.1],
+  "Random Blood Sugar": [3.9, 7.8],
+  HbA1c: [4, 6],
+  "Serum Creatinine": [0.5, 1.4],
+  "Blood Urea": [15, 45],
+  BUN: [7, 21],
+  "Uric Acid": [2.5, 7.2],
+  Sodium: [135, 145],
+  Potassium: [3.5, 5.1],
+  Chloride: [98, 107],
+  Calcium: [8.5, 10.5],
+  "ALT (SGPT)": [0, 45],
+  "AST (SGOT)": [0, 40],
+  "Alkaline Phosphatase": [40, 130],
+  "Total Bilirubin": [0.2, 1.2],
+  "Total Protein": [6, 8.3],
+  Albumin: [3.5, 5],
+  "Total Cholesterol": [0, 200],
+  Triglycerides: [0, 150],
+  "HDL Cholesterol": [40, 60],
+  "LDL Cholesterol": [0, 130],
+  TSH: [0.3, 5.5],
+  "Free T4": [0.8, 1.8],
+  "Free T3": [2.3, 4.2],
+  CRP: [0, 5],
+  Ferritin: [15, 300],
+};
+
 const T = (
   name: string,
   category: Category,
@@ -224,6 +268,21 @@ export const TEST_DEFINITIONS: TestDefinition[] = [
 ];
 
 export const TEST_BY_NAME = new Map(TEST_DEFINITIONS.map((t) => [t.name, t]));
+
+const looseKey = (s: string) => s.toLowerCase().replace(/[^a-z0-9%+]+/g, " ").trim();
+
+const TEST_BY_ALIAS = new Map<string, TestDefinition>();
+for (const def of TEST_DEFINITIONS) {
+  for (const alias of def.aliases) {
+    const key = looseKey(alias);
+    if (key && !TEST_BY_ALIAS.has(key)) TEST_BY_ALIAS.set(key, def);
+  }
+}
+
+/** The test a typed name stands for, by its standard name or any usual spelling ("SGPT", "Hb", "Vitamin D"). */
+export function findTestByName(name: string): TestDefinition | undefined {
+  return TEST_BY_NAME.get(name.trim()) ?? TEST_BY_ALIAS.get(looseKey(name));
+}
 
 /** Names offered as suggestions in the editor. */
 export const KNOWN_TEST_NAMES = TEST_DEFINITIONS.map((t) => t.name).sort((a, b) =>

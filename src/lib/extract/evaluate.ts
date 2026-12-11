@@ -1,4 +1,4 @@
-import { TEST_BY_NAME } from "./dictionary";
+import { findTestByName } from "./dictionary";
 import type { Category, Sex, TestStatus } from "./types";
 import { computeStatus, parseFlagAt, parseReference, parseValueAt } from "./values";
 
@@ -20,7 +20,7 @@ export function evaluateResult(input: EvaluateInput): { numeric_value: number | 
   // A trailing "H" or "L" typed after the number counts as the lab's flag.
   const flag = parsed ? (parseFlagAt(text.slice(parsed.length))?.flag ?? null) : null;
 
-  const def = TEST_BY_NAME.get(input.test_name);
+  const def = findTestByName(input.test_name);
   const numeric = parsed?.numeric ?? null;
   const screening = input.test_type === "Serology" || input.test_type === "Urinalysis" || input.test_type === "Stool";
   const expectNegative = screening && (!!def?.qualitative || (input.test_type !== "Serology" && numeric === null));

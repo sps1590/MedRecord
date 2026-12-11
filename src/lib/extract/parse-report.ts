@@ -1,4 +1,4 @@
-import { TEST_BY_NAME, TEST_DEFINITIONS, type TestDefinition } from "./dictionary";
+import { TEST_BY_NAME, TEST_DEFINITIONS, TYPICAL_RANGE, type TestDefinition } from "./dictionary";
 import { findHospital, findPatientName, findSex, pickReportDateTime } from "./header";
 import { aliasTokens, collapseSpaces, normalizeLine, smartTitleCase, tokenMatch, tokenize } from "./text";
 import type { Category, Confidence, ExtractedTest, ParsedReport, Sex } from "./types";
@@ -241,6 +241,47 @@ function parseGeneric(text: string, ctx: Context): ExtractedTest | null {
   return finishTest(null, smartTitleCase(name), name, category, parsed, ctx, "low");
 }
 
+function offBy(x: number, typical: number, factor: number): boolean {
+  return typical > 0 && (x > typical * factor || x < typical / factor);
+}
+
+/** Bounds of a reference, ignoring the sex split. */
+function referenceBounds(ref: Reference | null): { low?: number; high?: number }[] {
+  if (!ref) return [];
+  switch (ref.kind) {
+    case "range":
+      return [{ low: ref.low, high: ref.high }];
+    case "upper":
+      return [{ high: ref.high }];
+    case "lower":
+      return [{ low: ref.low }];
+    case "sex":
+      return [...referenceBounds(ref.male), ...referenceBounds(ref.female)];
+    default:
+      return [];
+  }
+}
+
+/**
+ * True when the printed range (or the value) is about ten times off what this test usually has
+ * in this unit: almost always a decimal point the OCR lost ("07-13" for "0.7-1.3").
+ */
+function looksOffScale(def: TestDefinition | null, parsed: ParsedRemainder): boolean {
+  const typical = def ? TYPICAL_RANGE[def.name] : undefined;
+  if (!def || !typical || !parsed.unit || parsed.unit !== def.unit) return false;
+  const [tLow, tHigh] = typical;
+  for (const b of referenceBounds(parsed.reference)) {
+    if (b.high !== undefined && b.high > 0 && offBy(b.high, tHigh, 5)) return true;
+    if (b.low !== undefined && b.low > 0 && offBy(b.low, tLow, 5)) return true;
+  }
+  const v = parsed.value.numeric;
+  if (v !== null && v > 0 && parsed.value.kind === "number") {
+    if (tHigh > 0 && v > tHigh * 20) return true;
+    if (tLow > 0 && v < tLow / 20) return true;
+  }
+  return false;
+}
+
 function finishTest(
   def: TestDefinition | null,
   testName: string,
@@ -250,6 +291,7 @@ function finishTest(
   ctx: Context,
   confidence: Confidence,
 ): ExtractedTest {
+  if (confidence === "high" && looksOffScale(def, parsed)) confidence = "medium";
   // Screening tests, and any word result ("Nil", "Absent") in urine or stool, are normal when negative.
   const screening = category === "Serology" || category === "Urinalysis" || category === "Stool";
   const expectNegative =

@@ -118,6 +118,27 @@ function adaptiveThreshold(gray: Uint8Array, width: number, height: number): Uin
   return out;
 }
 
+/**
+ * Removes specks: ink pixels with at most two ink neighbours. Text strokes at OCR size are several
+ * pixels thick, so they keep their shape, while dust, paper grain and camera noise disappear.
+ */
+function despeckle(bin: Uint8Array, width: number, height: number): Uint8Array {
+  const out = bin.slice();
+  for (let y = 1; y < height - 1; y++) {
+    for (let x = 1; x < width - 1; x++) {
+      const i = y * width + x;
+      if (bin[i] !== 0) continue;
+      let ink = 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        const row = i + dy * width;
+        for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && bin[row + dx] === 0) ink++;
+      }
+      if (ink <= 2) out[i] = 255;
+    }
+  }
+  return out;
+}
+
 function writeGray(canvas: HTMLCanvasElement, values: Uint8Array): void {
   const ctx = context2d(canvas);
   const img = ctx.createImageData(canvas.width, canvas.height);
@@ -146,6 +167,6 @@ export function prepareForOcr(source: HTMLCanvasElement): PreparedImage {
   const grayCanvas = makeCanvas(width, height);
   writeGray(grayCanvas, gray);
   const binaryCanvas = makeCanvas(width, height);
-  writeGray(binaryCanvas, adaptiveThreshold(gray, width, height));
+  writeGray(binaryCanvas, despeckle(adaptiveThreshold(gray, width, height), width, height));
   return { gray: grayCanvas, binary: binaryCanvas };
 }

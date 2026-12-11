@@ -43,7 +43,9 @@ const PREVIEW_LONG_SIDE = 1600;
 const OCR_MAX_LONG_SIDE = 2800;
 const OCR_MIN_LONG_SIDE = 1800;
 const MIN_TEXT_LAYER_CHARS = 50;
+/** A reading this good is kept without trying the other strategies. */
 const GOOD_ENOUGH_TESTS = 3;
+const GOOD_CONFIDENCE = 80;
 
 export function isPdf(file: File): boolean {
   return file.type === "application/pdf" || /\.pdf$/i.test(file.name);
@@ -113,13 +115,15 @@ export async function extractReport(files: File[], options: ExtractOptions = {})
       const label = total > 1 ? ` page ${index + 1} of ${total}` : "";
       const at = (fraction: number) => (index + fraction) / total;
 
-      // OCR one prepared page with up to three strategies, keeping the best.
+      // OCR one prepared page with up to three strategies, keeping the best. Greyscale first:
+      // Tesseract's own thresholding handles clean and grainy pages well; our adaptive
+      // black-and-white version rescues photos with shadows or uneven light.
       const ocrPage = async (canvas: HTMLCanvasElement): Promise<OcrResult> => {
         notify(`Cleaning up${label || " the image"}…`, at(0.05));
         const prepared = prepareForOcr(canvas);
         const plan: { image: HTMLCanvasElement; mode: PageMode }[] = [
-          { image: prepared.binary, mode: "block" },
           { image: prepared.gray, mode: "block" },
+          { image: prepared.binary, mode: "block" },
           { image: prepared.binary, mode: "sparse" },
         ];
         let best: (OcrResult & { tests: number }) | null = null;
@@ -140,7 +144,7 @@ export async function extractReport(files: File[], options: ExtractOptions = {})
             });
             const scored = { ...result, tests: testCount(result.lines, today) };
             best = best ? better(best, scored) : scored;
-            if (best.tests >= GOOD_ENOUGH_TESTS) break;
+            if (best.tests >= GOOD_ENOUGH_TESTS && best.confidence >= GOOD_CONFIDENCE) break;
           }
         } finally {
           releaseCanvas(prepared.binary);

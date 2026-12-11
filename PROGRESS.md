@@ -43,7 +43,7 @@ from the first unchecked box, and ticks boxes as it finishes them.
 - [x] Migration written: `supabase/migrations/0001_init.sql`
 - [x] Project created (free plan, region ap-south-1)
 - [x] Migration applied
-- [ ] Email confirmation turned off
+- [x] Email confirmation turned off (checked: mailer_autoconfirm true)
 - [x] Security advisor: one intended warning (delete_my_account is SECURITY DEFINER so users can delete their own account; it only touches the caller)
 - [x] `.env.local` written (URL + publishable key only)
 
@@ -93,3 +93,4 @@ from the first unchecked box, and ticks boxes as it finishes them.
 - 2026-12-11: all screens built and committed; build passes with partial prerendering. OCR check on made-up images passed; decimal-point repair added. Waiting on GitHub and Supabase sign-ins.
 - 2026-12-11: Supabase project created, migration applied, RLS test passed. Deployed to https://reportstore.vercel.app. Owner asked for the existing public repo sps1590/MedRecord and no Docker. Waiting on GitHub sign-in (gh device code) and on turning off Confirm email.
 
+- 2026-12-11: End-to-end test in the built-in browser (owner's account, made-up samples served from git-ignored `public/__test__/`). Passed: photo scan (13/13 after OCR fixes), PDF scan (9/9), save, duplicate warning, Records search/filters/order/by-report, CSV and Excel export, report detail, edit, manual entry, delete, Trends, history drawer. Fixed: route-level loading skeletons (Cache Components errors), greyscale-first OCR + despeckle, off-scale range flag, patient names containing "sample", Scan tab reopening on a saved report, duplicate-dialog wording, edit-page hydration mismatch, typed test names by alias. NEXT: Settings tab, phone/tablet layouts, history drawer's Status column is clipped on narrow drawer, `npm run build`, push (`git push -u origin main`, owner authorises Git Credential Manager), `npx vercel deploy --prod --yes`, live check, delete `public/__test__/`, mark DONE.
