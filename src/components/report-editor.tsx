@@ -533,7 +533,7 @@ export function ReportEditor({
           </Button>
         </section>
 
-        <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 -mx-4 border-t bg-background/90 px-4 py-3 backdrop-blur-lg sm:-mx-6 sm:px-6 md:bottom-0 lg:mx-0 lg:rounded-xl lg:border lg:px-4">
+        <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 -mx-4 border-t bg-background/90 px-4 pt-3 pb-8 backdrop-blur-lg sm:-mx-6 sm:px-6 md:bottom-0 md:pb-3 lg:mx-0 lg:rounded-xl lg:border lg:px-4">
           <div className="flex items-center gap-2">
             {onCancel && (
               <Button type="button" variant="ghost" size="lg" className="h-11" onClick={onCancel} disabled={!!saving}>

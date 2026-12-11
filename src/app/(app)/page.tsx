@@ -13,6 +13,12 @@ import { Greeting } from "./greeting";
 
 export const metadata: Metadata = { title: "Home" };
 
+/** "today", "yesterday", "3 days ago" or "20 Nov 2026". */
+function latestDay(iso: string): string {
+  const day = relativeDay(iso);
+  return /^\d/.test(day) ? day : day.toLowerCase();
+}
+
 function firstName(email: string | null): string | null {
   const local = email?.split("@")[0];
   if (!local) return null;
@@ -55,7 +61,7 @@ export default async function HomePage() {
             <Greeting name={firstName(user.email)} />
             <p className="max-w-xl text-sm text-muted-foreground md:text-base">
               {reports.length
-                ? `Your last report was added ${relativeDay(reports[0].report_date).toLowerCase()}.`
+                ? `Your latest report is from ${latestDay(reports[0].report_date)}.`
                 : "Scan or upload your first lab report to start your health record."}
             </p>
           </div>

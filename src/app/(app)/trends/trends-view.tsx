@@ -220,7 +220,8 @@ export function TrendsView({ results, initialTest }: { results: ResultRow[]; ini
             ))}
           </div>
         </div>
-        <div className="hidden lg:block">{selected && <Detail test={selected} />}</div>
+        {/* Only on wide screens: smaller ones open the history drawer instead. */}
+        <div className="hidden lg:block">{wide && selected && <Detail test={selected} />}</div>
       </div>
     </>
   );

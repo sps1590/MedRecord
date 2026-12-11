@@ -115,7 +115,7 @@ function HistoryBody({ target, rows, error }: { target: Target; rows: ResultRow[
         </div>
       )}
       <TrendChart rows={rows} />
-      <div className="overflow-hidden rounded-xl border">
+      <div className="overflow-x-auto rounded-xl border">
         <table className="w-full text-sm">
           <caption className="sr-only">All results for {target.name}, newest first</caption>
           <thead className="bg-muted/60 text-left text-xs text-muted-foreground">
@@ -181,7 +181,7 @@ export function TestHistoryProvider({ children }: { children: React.ReactNode })
       {children}
       {wide ? (
         <Sheet open={open} onOpenChange={setOpen}>
-          <SheetContent side="right" className="w-full gap-0 sm:max-w-xl">
+          <SheetContent side="right" className="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-xl">
             <SheetHeader className="pr-12">
               <SheetTitle className="text-lg">{title}</SheetTitle>
               <SheetDescription>

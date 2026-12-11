@@ -194,22 +194,22 @@ function ByTest({ rows, order, showPatient }: { rows: ResultRow[]; order: DateOr
               {cat.tests.length}
             </Badge>
           </h2>
-          <div className="overflow-hidden rounded-2xl border bg-card">
-            <table className="w-full text-sm max-md:block">
-              <thead className="bg-muted/50 text-left text-xs text-muted-foreground max-md:hidden">
+          <div className="overflow-x-auto rounded-2xl border bg-card">
+            <table className="w-full text-sm max-lg:block">
+              <thead className="bg-muted/50 text-left text-xs text-muted-foreground max-lg:hidden">
                 <tr>
                   <th scope="col" className="px-4 py-2.5 font-medium">Date</th>
                   <th scope="col" className="px-4 py-2.5 font-medium">Result</th>
                   <th scope="col" className="px-4 py-2.5 font-medium">Reference</th>
                   <th scope="col" className="px-4 py-2.5 font-medium">Hospital</th>
-                  {showPatient && <th scope="col" className="px-4 py-2.5 font-medium">Patient</th>}
+                  {showPatient && <th scope="col" className="hidden px-4 py-2.5 font-medium xl:table-cell">Patient</th>}
                   <th scope="col" className="px-4 py-2.5 font-medium">Status</th>
                 </tr>
               </thead>
               {cat.tests.map((t) => (
-                <tbody key={t.key} className="border-t first:border-t-0 max-md:block">
-                  <tr className="max-md:block">
-                    <th scope="rowgroup" colSpan={showPatient ? 6 : 5} className="bg-secondary/40 px-4 py-2 text-left max-md:block">
+                <tbody key={t.key} className="border-t first:border-t-0 max-lg:block">
+                  <tr className="max-lg:block">
+                    <th scope="rowgroup" colSpan={showPatient ? 6 : 5} className="bg-secondary/40 px-4 py-2 text-left max-lg:block">
                       <span className="flex items-center gap-2">
                         <TestNameButton type={t.type} name={t.name} rows={t.rows} className="text-[15px]" />
                         <span className="text-xs font-normal text-muted-foreground">{plural(t.rows.length, "result")}</span>
@@ -224,26 +224,30 @@ function ByTest({ rows, order, showPatient }: { rows: ResultRow[]; order: DateOr
                   {t.rows.map((r) => (
                     <tr
                       key={r.id}
-                      className="border-t border-border/60 hover:bg-muted/30 max-md:grid max-md:grid-cols-[1fr_auto] max-md:items-center max-md:gap-x-3 max-md:px-4 max-md:py-2.5"
+                      className="border-t border-border/60 hover:bg-muted/30 max-lg:grid max-lg:grid-cols-[1fr_auto] max-lg:items-center max-lg:gap-x-3 max-lg:px-4 max-lg:py-2.5"
                     >
-                      <td className="px-4 py-2.5 align-top whitespace-nowrap max-md:p-0">
+                      <td className="px-4 py-2.5 align-top whitespace-nowrap max-lg:p-0">
                         <Link href={`/records/${r.report_id}`} className="hover:underline">
                           {formatDate(r.report_date)}
                         </Link>
                         {r.report_time && <span className="ml-1.5 text-xs text-muted-foreground">{formatTime(r.report_time)}</span>}
-                        <span className="block max-w-56 truncate text-xs text-muted-foreground md:hidden">{r.hospital_name}</span>
+                        <span className="block max-w-56 truncate text-xs text-muted-foreground lg:hidden">{r.hospital_name}</span>
                       </td>
-                      <td className={cn("px-4 py-2.5 align-top font-semibold tabular max-md:row-span-2 max-md:p-0 max-md:text-right", statusTextClass(r.status))}>
+                      <td className={cn("px-4 py-2.5 align-top font-semibold tabular lg:whitespace-nowrap max-lg:row-span-2 max-lg:p-0 max-lg:text-right", statusTextClass(r.status))}>
                         {r.result_value}
                         {r.unit && <span className="ml-1 text-xs font-normal text-muted-foreground">{r.unit}</span>}
-                        <span className="mt-1 flex justify-end md:hidden">
+                        <span className="mt-1 flex justify-end lg:hidden">
                           <StatusBadge status={r.status} />
                         </span>
                       </td>
-                      <td className="px-4 py-2.5 align-top text-muted-foreground max-md:hidden">{r.reference_value ?? "—"}</td>
-                      <td className="max-w-56 truncate px-4 py-2.5 align-top text-muted-foreground max-md:hidden">{r.hospital_name}</td>
-                      {showPatient && <td className="px-4 py-2.5 align-top text-muted-foreground max-md:hidden">{r.patient_name ?? "—"}</td>}
-                      <td className="px-4 py-2.5 align-top max-md:hidden">
+                      <td className="px-4 py-2.5 align-top text-muted-foreground max-lg:hidden">{r.reference_value ?? "—"}</td>
+                      <td className="max-w-56 px-4 py-2.5 align-top text-muted-foreground max-lg:hidden">
+                        <div className="truncate">{r.hospital_name}</div>
+                        {/* No room for a patient column on tablets: show it under the hospital. */}
+                        {showPatient && r.patient_name && <div className="truncate text-xs xl:hidden">{r.patient_name}</div>}
+                      </td>
+                      {showPatient && <td className="hidden px-4 py-2.5 align-top text-muted-foreground xl:table-cell">{r.patient_name ?? "—"}</td>}
+                      <td className="px-4 py-2.5 align-top max-lg:hidden">
                         <StatusBadge status={r.status} />
                       </td>
                     </tr>
