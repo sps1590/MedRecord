@@ -31,19 +31,21 @@ from the first unchecked box, and ticks boxes as it finishes them.
 ### 2. Sign-ins
 - [ ] GitHub CLI installed and signed in (`gh auth status`). Installed at `C:\Program Files\GitHub CLI\gh.exe`; sign-in waiting in the app's terminal tab
 - [x] Vercel CLI signed in (`npx vercel whoami`)
-- [ ] Supabase connector connected (status was "pending")
+- [ ] Supabase connector connected (status was "pending"). Fallback: Supabase CLI (`npx supabase login`, the user signs in)
 
 ### 3. App foundation
 - [x] Dependencies installed
-- [ ] shadcn/ui initialised (done), theme tokens, fonts
-- [ ] App shell: Home, Scan, Records, Trends, Settings tabs (bottom bar on phone, rail on tablet/PC)
-- [ ] Supabase clients (browser, server, proxy) and auth pages (sign in, sign up, sign out)
+- [x] shadcn/ui initialised, theme tokens, fonts
+- [x] App shell: Home, Scan, Records, Trends, Settings tabs (bottom bar on phone, rail on tablet, sidebar on PC)
+- [x] Supabase clients (browser, server, proxy) and auth pages (sign in, sign up, sign out)
 
 ### 4. Database (Supabase)
+- [x] Migration written: `supabase/migrations/0001_init.sql`
 - [ ] Project created (free plan, region ap-south-1)
-- [ ] Migration applied: tables, view, RLS, storage bucket + policies, limits, save RPC
+- [ ] Migration applied
 - [ ] Email confirmation turned off
 - [ ] Security advisor clean
+- [ ] `.env.local` written (URL + publishable key only)
 
 ### 5. Extraction engine (`src/lib/extract/`)
 - [x] Test dictionary + categories
@@ -55,16 +57,16 @@ from the first unchecked box, and ticks boxes as it finishes them.
 - [x] Unit tests passing (`npm test`)
 
 ### 6. Screens
-- [ ] Scan tab: upload / camera, progress, review-and-edit, save
-- [ ] Records tab: grouped & sorted table, filters, edit, delete
-- [ ] Trends tab: per-test history table + chart (one line per unit)
-- [ ] Export: CSV + Excel
-- [ ] Settings: profile, theme, delete-all-data, privacy notice
-- [ ] Home: summary, recent reports, flagged results
-- [ ] PWA manifest + icons
+- [x] Scan tab: upload / camera, progress, review-and-edit, save
+- [x] Records tab: grouped & sorted table, filters, edit, delete
+- [x] Trends tab: per-test history table + chart (one line per unit)
+- [x] Export: CSV + Excel
+- [x] Settings: password, theme, export, delete data/account, install help
+- [x] Home: summary, recent reports, flagged results
+- [x] PWA manifest + icons, privacy page, error/404/loading screens
 
 ### 7. Ship
-- [ ] Lint, type check, tests, production build all pass
+- [x] Lint, type check, tests (39), production build all pass
 - [ ] Private GitHub repo created and pushed
 - [ ] Vercel project deployed to production with env vars
 - [ ] Vercel connected to GitHub for auto-deploy
@@ -72,7 +74,7 @@ from the first unchecked box, and ticks boxes as it finishes them.
 ### 8. Verify
 - [ ] RLS isolation test (user A cannot read user B)
 - [ ] Browser check: phone, tablet, desktop sizes
-- [ ] Sample-report OCR check (made-up data only)
+- [x] Sample-report OCR check (made-up data only): all 13 tests and the header read from a clean and a tilted image
 - [ ] README written with run / deploy instructions
 - [ ] Status set to DONE and auto-resume task disabled
 
@@ -80,10 +82,12 @@ from the first unchecked box, and ticks boxes as it finishes them.
 - Never paste or print secrets. Supabase keys used by the app are only the public URL and the publishable (anon) key.
 - The `C:\` drive root contains an unrelated `.git`. Always run git inside this project folder.
 - Free tier only: no paid APIs. OCR runs in the browser (tesseract.js, pdf.js).
-- Next.js 16.5 has breaking changes. Read `node_modules/next/dist/docs/` before using an API you are unsure of (e.g. `proxy.ts` replaces `middleware.ts`).
+- Next.js 16.5 has breaking changes. Read `node_modules/next/dist/docs/` before using an API you are unsure of (e.g. `proxy.ts` replaces `middleware.ts`). Cache Components is on: request data (cookies, pathname, searchParams) must sit behind `<Suspense>`.
+- Run `npx next typegen` after adding a route.
 - If a step needs the user (a sign-in, a dashboard click), do every other step first, then stop and say exactly what is needed.
 
 ## Log
 - Project scaffolded, git initialised, progress file created.
 - Spec v2 written. Packages installed, shadcn (Radix, preset nova) added.
 - Extraction engine written in `src/lib/extract/` with 28 passing unit tests.
+- 2026-12-11: all screens built and committed; build passes with partial prerendering. OCR check on made-up images passed; decimal-point repair added. Waiting on GitHub and Supabase sign-ins.
