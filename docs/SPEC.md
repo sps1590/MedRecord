@@ -1,4 +1,4 @@
-# Project Specification: Report Store — Pathology Report Scanner & Longitudinal Tracker
+﻿# Project Specification: Report Store â€” Pathology Report Scanner & Longitudinal Tracker
 
 > Version 2 (completed). Supersedes the original draft kept in `docs/SPEC-original.md`.
 > Every change from the draft is listed in section 12 with its reason.
@@ -6,7 +6,7 @@
 ## 1. Overview
 
 - **Name:** Report Store
-- **Folder:** `C:\Users\misex\Downloads\projects\reportstore`
+- **Folder:** `Downloads\projects\reportstore` on the build PC
 - **Goal:** A web app where anyone can sign up, scan or upload pathology lab reports (photos or PDFs), have the results read automatically, check and correct them, and keep them as one growing history that can be grouped, sorted, charted and exported.
 - **Cost:** free to run. Only free tiers are used (Vercel Hobby, Supabase Free, GitHub). No paid AI API.
 - **Devices:** phone, tablet and PC, in light and dark themes, installable as an app (PWA).
@@ -48,14 +48,14 @@ Pipeline in `src/lib/extract/`:
 1. **PDF with a text layer:** read text items with positions from pdf.js and rebuild table rows from their x/y coordinates (accurate, no OCR).
 2. **Photos and scanned PDFs:** render/load the page, fix EXIF orientation, convert to grayscale, scale to a good OCR size, stretch contrast, apply adaptive (Bradley) thresholding, then OCR with Tesseract (English) in page-segmentation mode 6. Rows are rebuilt from word bounding boxes. If fewer than 3 tests are found, retry in sparse-text mode (11) and keep the better result.
 3. **Parser** (pure TypeScript, unit-tested) turns lines into the strict JSON below:
-   - `hospital_name` — top-of-page line containing words like Hospital, Clinic, Diagnostic, Laboratory, Medical, Centre/Center, Pathology.
-   - `report_date` (YYYY-MM-DD) — preference: report/reported date, then collection date, then received/registration date, then any date. Day-first is assumed when ambiguous (Bangladesh). Formats: `dd/mm/yyyy`, `dd-mm-yy`, `dd.mm.yyyy`, `yyyy-mm-dd`, `12 Jan 2026`, `12-Jan-26`, `Jan 12, 2026`.
-   - `report_time` (HH:MM, 24 h, nullable) — a time on the chosen date line or a labelled time, AM/PM converted.
+   - `hospital_name` â€” top-of-page line containing words like Hospital, Clinic, Diagnostic, Laboratory, Medical, Centre/Center, Pathology.
+   - `report_date` (YYYY-MM-DD) â€” preference: report/reported date, then collection date, then received/registration date, then any date. Day-first is assumed when ambiguous (Bangladesh). Formats: `dd/mm/yyyy`, `dd-mm-yy`, `dd.mm.yyyy`, `yyyy-mm-dd`, `12 Jan 2026`, `12-Jan-26`, `Jan 12, 2026`.
+   - `report_time` (HH:MM, 24 h, nullable) â€” a time on the chosen date line or a labelled time, AM/PM converted.
    - `patient_name` (nullable) and patient sex (used only to choose sex-specific reference ranges).
-   - `tests[]`, each with `test_type`, `test_name` (standardised), `raw_name` (as printed), `result_value` (text as printed), `numeric_value` (number or null), `unit` (normalised, e.g. `gm/dl` → `g/dL`), `reference_value` (text), `status` (`Normal | High | Low | Abnormal | Unknown`) and a confidence level.
-   - **Name standardisation:** a dictionary of about 150 common tests with their aliases (e.g. `HGB`, `Hb`, `Haemoglobin` → `Hemoglobin`; `SGPT`, `ALT` → `ALT (SGPT)`; `FBS`, `Glucose (Fasting)` → `Fasting Blood Sugar`) and each test's category. Section headings in the report (e.g. "URINE R/E") set the category for tests not in the dictionary and switch ambiguous names (Albumin, Sugar, Protein…) to their urine versions.
+   - `tests[]`, each with `test_type`, `test_name` (standardised), `raw_name` (as printed), `result_value` (text as printed), `numeric_value` (number or null), `unit` (normalised, e.g. `gm/dl` â†’ `g/dL`), `reference_value` (text), `status` (`Normal | High | Low | Abnormal | Unknown`) and a confidence level.
+   - **Name standardisation:** a dictionary of about 150 common tests with their aliases (e.g. `HGB`, `Hb`, `Haemoglobin` â†’ `Hemoglobin`; `SGPT`, `ALT` â†’ `ALT (SGPT)`; `FBS`, `Glucose (Fasting)` â†’ `Fasting Blood Sugar`) and each test's category. Section headings in the report (e.g. "URINE R/E") set the category for tests not in the dictionary and switch ambiguous names (Albumin, Sugar, Proteinâ€¦) to their urine versions.
    - **Status:** computed by comparing the numeric result with the reference range (`a - b`, `< x`, `up to x`, `> x`, sex-specific ranges); for text results, a positive/present/reactive result against a negative/nil reference is `Abnormal`; a printed `H`/`L` flag is used when no range can be read; otherwise `Unknown`.
-   - **Non-numeric results** (`Positive`, `Nil`, `Trace`, `++`, `2-4 /HPF`, `<0.5`, blood groups) are kept as text, with `numeric_value` set where meaningful (e.g. `<0.5` → 0.5, `2-4` → 4).
+   - **Non-numeric results** (`Positive`, `Nil`, `Trace`, `++`, `2-4 /HPF`, `<0.5`, blood groups) are kept as text, with `numeric_value` set where meaningful (e.g. `<0.5` â†’ 0.5, `2-4` â†’ 4).
 - Categories (fixed list, editable per row): Hematology, Coagulation, Diabetes, Kidney Function, Electrolytes, Liver Function, Lipid Profile, Thyroid, Cardiac, Biochemistry, Serology, Immunology, Vitamins & Minerals, Hormones, Tumor Markers, Pancreatic, Urinalysis, Stool, Other.
 - Blurry or unreadable scans never block the user: the review form opens with whatever was found (or empty), low-confidence rows are highlighted, and a tip suggests retaking the photo flat and well lit.
 
@@ -65,10 +65,10 @@ Pipeline in `src/lib/extract/`:
 - **Save & Append to Records** writes the report and all rows in one transaction (database function `save_report`). Nothing is ever overwritten; each report adds rows.
 
 ### D. Records, sorting and grouping (Records tab)
-- Two views as tabs: **By test** (grouped Test Type → Test Name → date) and **By report** (one card per report).
-- Sort: Test Type A–Z, then Test Name A–Z, then Date + Time with an **Oldest first / Newest first** toggle.
+- Two views as tabs: **By test** (grouped Test Type â†’ Test Name â†’ date) and **By report** (one card per report).
+- Sort: Test Type Aâ€“Z, then Test Name Aâ€“Z, then Date + Time with an **Oldest first / Newest first** toggle.
 - Filters: search (test name), test type, hospital, patient, date range, "flagged only".
-- Abnormal results show subtle badges (High ↑ red, Low ↓ blue, Abnormal orange).
+- Abnormal results show subtle badges (High â†‘ red, Low â†“ blue, Abnormal orange).
 - Each report has a detail page with its scan(s), its results, Edit (same editor, saved atomically with `update_report`) and Delete (also removes its files).
 
 ### E. Trends (Trends tab + history drawer)
@@ -89,8 +89,8 @@ Pipeline in `src/lib/extract/`:
 
 - Tabs: **Home, Scan, Records, Trends, Settings**.
 - Phone (< 768 px): bottom tab bar (Scan emphasised), top bar with page title; safe-area padding.
-- Tablet (768–1279 px): left navigation rail with icons and short labels.
-- PC (≥ 1280 px): left sidebar with full labels; content up to ~1,400 px wide.
+- Tablet (768â€“1279 px): left navigation rail with icons and short labels.
+- PC (â‰¥ 1280 px): left sidebar with full labels; content up to ~1,400 px wide.
 - Public pages: `/login`, `/signup`. Everything else needs a session (`src/proxy.ts` redirects; every server query also checks the user).
 
 ## 6. Database (Supabase PostgreSQL)
@@ -167,7 +167,7 @@ src/
     (app)/trends/                      Trends
     (app)/settings/                    Settings
     manifest.ts, icon, apple-icon      PWA
-  components/                          ui/ (shadcn), app-shell, report-editor, test-history, charts…
+  components/                          ui/ (shadcn), app-shell, report-editor, test-history, chartsâ€¦
   lib/
     extract/                           dictionary, parse-*, pdf, ocr, preprocess (+ tests)
     supabase/                          client, server, proxy helpers
