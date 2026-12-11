@@ -32,7 +32,7 @@ export function Brand({ className, compact = false }: { className?: string; comp
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <LogoMark />
-      {!compact && <span className="text-base font-semibold tracking-tight">Report Store</span>}
+      {!compact && <span className="text-base font-semibold tracking-tight">MedRecord</span>}
     </span>
   );
 }

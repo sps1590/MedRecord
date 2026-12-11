@@ -35,7 +35,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
           </ul>
         </div>
         <p className="text-xs text-muted-foreground">
-          Report Store keeps records. It does not give medical advice.
+          MedRecord keeps records. It does not give medical advice.
         </p>
       </aside>
 

@@ -37,9 +37,9 @@ function isActive(pathname: Pathname, href: string): boolean {
 }
 
 function titleFor(pathname: Pathname): string {
-  if (!pathname) return "Report Store";
+  if (!pathname) return "MedRecord";
   if (pathname.startsWith("/records/")) return "Report";
-  return NAV.find((n) => isActive(pathname, n.href))?.label ?? "Report Store";
+  return NAV.find((n) => isActive(pathname, n.href))?.label ?? "MedRecord";
 }
 
 /**
@@ -230,7 +230,7 @@ export function AppShell({ emailPromise, children }: { emailPromise: Promise<str
       {/* PC: sidebar with full labels */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r bg-sidebar xl:flex">
         <div className="flex h-16 items-center px-5">
-          <Link href="/" aria-label="Report Store home">
+          <Link href="/" aria-label="MedRecord home">
             <Brand />
           </Link>
         </div>
@@ -247,7 +247,7 @@ export function AppShell({ emailPromise, children }: { emailPromise: Promise<str
 
       {/* Tablet: icon rail with short labels */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-20 flex-col items-center border-r bg-sidebar py-3 md:flex xl:hidden">
-        <Link href="/" aria-label="Report Store home" className="mb-4">
+        <Link href="/" aria-label="MedRecord home" className="mb-4">
           <LogoMark className="size-9" />
         </Link>
         <PathAware render={(p) => <RailNav pathname={p} />} />

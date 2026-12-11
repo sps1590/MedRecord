@@ -1,11 +1,11 @@
-﻿# Project Specification: Report Store â€” Pathology Report Scanner & Longitudinal Tracker
+﻿# Project Specification: MedRecord â€” Pathology Report Scanner & Longitudinal Tracker
 
 > Version 2 (completed). Supersedes the original draft kept in `docs/SPEC-original.md`.
 > Every change from the draft is listed in section 12 with its reason.
 
 ## 1. Overview
 
-- **Name:** Report Store
+- **Name:** MedRecord (called Report Store until 2026-12-11)
 - **Folder:** `Downloads\projects\reportstore` on the build PC
 - **Goal:** A web app where anyone can sign up, scan or upload pathology lab reports (photos or PDFs), have the results read automatically, check and correct them, and keep them as one growing history that can be grouped, sorted, charted and exported.
 - **Cost:** free to run. Only free tiers are used (Vercel Hobby, Supabase Free, GitHub). No paid AI API.

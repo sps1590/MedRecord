@@ -43,7 +43,7 @@ export function toCsv(rows: readonly ResultRow[], order: DateOrder = "asc"): str
 
 export function exportFileName(ext: "csv" | "xlsx", now = new Date()): string {
   const stamp = now.toISOString().slice(0, 10);
-  return `report-store-${stamp}.${ext}`;
+  return `medrecord-${stamp}.${ext}`;
 }
 
 export function downloadBlob(blob: Blob, filename: string): void {

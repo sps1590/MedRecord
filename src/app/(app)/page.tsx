@@ -107,7 +107,7 @@ export default async function HomePage() {
             <ol className="grid gap-4 sm:grid-cols-3">
               {[
                 ["Scan or upload", "Take a photo of the report or upload its PDF. Several photos can be pages of one report."],
-                ["Check the results", "Report Store reads the tests on your device. Fix anything it misread, then save."],
+                ["Check the results", "MedRecord reads the tests on your device. Fix anything it misread, then save."],
                 ["Track and export", "See every test over time and export everything to Excel for your doctor."],
               ].map(([title, text], i) => (
                 <li key={title} className="flex gap-3">
@@ -213,7 +213,7 @@ export default async function HomePage() {
       )}
 
       <p className="pb-2 text-center text-xs text-muted-foreground">
-        Report Store keeps records only. It does not give medical advice. Talk to your doctor about your results.
+        MedRecord keeps records only. It does not give medical advice. Talk to your doctor about your results.
       </p>
     </div>
   );

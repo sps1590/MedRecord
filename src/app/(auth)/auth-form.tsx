@@ -102,7 +102,7 @@ export function AuthForm({ mode, next }: { mode: "signin" | "signup"; next?: str
                 <Link href="/privacy" className="font-medium text-foreground underline underline-offset-4" target="_blank">
                   privacy notice
                 </Link>
-                . Report Store stores records and does not give medical advice.
+                . MedRecord stores records and does not give medical advice.
               </span>
             </label>
           </>

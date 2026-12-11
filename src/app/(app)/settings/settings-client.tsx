@@ -179,7 +179,7 @@ export function InstallCard() {
         <CardTitle className="flex items-center gap-2">
           <MonitorSmartphone className="size-4 text-primary" /> Install the app
         </CardTitle>
-        <CardDescription>Add Report Store to your home screen or desktop. It opens full screen like an app.</CardDescription>
+        <CardDescription>Add MedRecord to your home screen or desktop. It opens full screen like an app.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
         {prompt && (
@@ -189,7 +189,7 @@ export function InstallCard() {
               setPrompt(null);
             }}
           >
-            <SquarePlus /> Install Report Store
+            <SquarePlus /> Install MedRecord
           </Button>
         )}
         <ul className="space-y-2 text-muted-foreground">

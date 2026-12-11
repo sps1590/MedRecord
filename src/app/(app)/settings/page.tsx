@@ -46,7 +46,7 @@ export default async function SettingsPage() {
           <CardContent className="space-y-2 text-sm text-muted-foreground">
             <p>
               Reports are read on your device. Only the results you save and a compressed copy of each scan are stored in
-              your account, and nobody else who uses Report Store can see them.
+              your account, and nobody else who uses MedRecord can see them.
             </p>
             <Link href="/privacy" className="font-medium text-primary underline-offset-4 hover:underline">
               Read the full privacy notice
@@ -61,7 +61,7 @@ export default async function SettingsPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="text-sm text-muted-foreground">
-            Report Store is a record keeper, not a medical device. Automatic reading can make mistakes, and High/Low labels
+            MedRecord is a record keeper, not a medical device. Automatic reading can make mistakes, and High/Low labels
             only compare a value with the range printed on the report. Always check results against the original report and
             talk to a qualified doctor about what they mean.
           </CardContent>

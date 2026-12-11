@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Privacy notice" };
 
 const SECTIONS: { title: string; body: string[] }[] = [
   {
-    title: "What Report Store stores",
+    title: "What MedRecord stores",
     body: [
       "Your email address and a protected (hashed) password, so you can sign in.",
       "The reports you save: hospital or lab name, date and time, an optional patient name, notes, and each test result with its unit, reference range and status.",
@@ -25,7 +25,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
     title: "Who can see your data",
     body: [
       "Each account can only ever see its own reports. This is enforced by the database itself, not just by the app.",
-      "The person who runs this Report Store installation is the database owner and can technically access stored data, as with any online service. Only use it if you trust them.",
+      "The person who runs this MedRecord installation is the database owner and can technically access stored data, as with any online service. Only use it if you trust them.",
       "Data is stored with Supabase (database and files, Mumbai region) and the app is served by Vercel.",
     ],
   },
@@ -43,7 +43,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
   {
     title: "Not medical advice",
     body: [
-      "Report Store keeps records. Automatic reading can make mistakes, and High/Low labels only compare a value with the range printed on the report. Always check against the original report and ask a qualified doctor about your results.",
+      "MedRecord keeps records. Automatic reading can make mistakes, and High/Low labels only compare a value with the range printed on the report. Always check against the original report and ask a qualified doctor about your results.",
     ],
   },
 ];

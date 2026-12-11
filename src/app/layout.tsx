@@ -7,10 +7,10 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "Report Store", template: "%s · Report Store" },
+  title: { default: "MedRecord", template: "%s · MedRecord" },
   description: "Scan pathology reports, keep every result in one place and see how your tests change over time.",
-  applicationName: "Report Store",
-  appleWebApp: { capable: true, title: "Report Store", statusBarStyle: "default" },
+  applicationName: "MedRecord",
+  appleWebApp: { capable: true, title: "MedRecord", statusBarStyle: "default" },
   formatDetection: { telephone: false },
   robots: { index: false, follow: false },
 };

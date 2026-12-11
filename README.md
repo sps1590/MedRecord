@@ -1,4 +1,6 @@
-# Report Store
+# MedRecord
+
+**Live:** https://medrecord-app.vercel.app
 
 Scan pathology lab reports with your phone or PC, keep every result in one place, and see how each test changes over time.
 
@@ -8,7 +10,7 @@ Scan pathology lab reports with your phone or PC, keep every result in one place
 - **Trends:** a chart and history table for each test (one line per unit, so mg/dL and mmol/L are never mixed).
 - **Works everywhere:** bottom tab bar on phones, icon rail on tablets, sidebar on PCs. Light and dark theme. Installable as an app (PWA).
 
-> Report Store keeps records; it is not medical advice. Automatic reading can make mistakes, so always check against the original report.
+> MedRecord keeps records; it is not medical advice. Automatic reading can make mistakes, so always check against the original report.
 
 ## Stack
 

@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Report Store",
-    short_name: "Reports",
+    name: "MedRecord",
+    short_name: "MedRecord",
     description: "Scan pathology reports, keep every result in one place and see trends over time.",
     id: "/",
     start_url: "/",
