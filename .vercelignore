@@ -1,0 +1,6 @@
+.env*.local
+.env.local
+.claude
+node_modules
+.next
+public/pdf.worker.min.mjs

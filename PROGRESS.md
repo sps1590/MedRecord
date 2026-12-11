@@ -1,4 +1,4 @@
-# Report Store: build progress
+﻿# Report Store: build progress
 
 This file is the hand-off between work sessions. The full requirements are in
 `docs/SPEC.md`. A session that resumes the build reads both files, continues
@@ -12,12 +12,12 @@ from the first unchecked box, and ticks boxes as it finishes them.
 
 | Item | Value |
 |---|---|
-| Project folder | `C:\Users\misex\Downloads\projects\reportstore` |
-| Supabase project | _not created yet_ |
-| Supabase URL | _not created yet_ |
-| GitHub repo | _not created yet_ |
-| Vercel project | _not created yet_ |
-| Live URL | _not deployed yet_ |
+| Project folder | `Downloads\projects\reportstore` on the build PC |
+| Supabase project | `reportstore` (ref `mmejvrnaakgpqxzpntfu`, ap-south-1, free) |
+| Supabase URL | https://mmejvrnaakgpqxzpntfu.supabase.co |
+| GitHub repo | https://github.com/sps1590/MedRecord (public, chosen by the owner) |
+| Vercel project | `reportstore` (region bom1) |
+| Live URL | https://reportstore.vercel.app |
 | Auto-resume task | `reportstore-resume` (scheduled task, hourly). Disable it when Status is DONE |
 
 ## Checklist
@@ -31,7 +31,7 @@ from the first unchecked box, and ticks boxes as it finishes them.
 ### 2. Sign-ins
 - [ ] GitHub CLI installed and signed in (`gh auth status`). Installed at `C:\Program Files\GitHub CLI\gh.exe`; sign-in waiting in the app's terminal tab
 - [x] Vercel CLI signed in (`npx vercel whoami`)
-- [ ] Supabase connector connected (status was "pending"). Fallback: Supabase CLI (`npx supabase login`, the user signs in)
+- [x] Supabase connector connected
 
 ### 3. App foundation
 - [x] Dependencies installed
@@ -41,11 +41,11 @@ from the first unchecked box, and ticks boxes as it finishes them.
 
 ### 4. Database (Supabase)
 - [x] Migration written: `supabase/migrations/0001_init.sql`
-- [ ] Project created (free plan, region ap-south-1)
-- [ ] Migration applied
+- [x] Project created (free plan, region ap-south-1)
+- [x] Migration applied
 - [ ] Email confirmation turned off
-- [ ] Security advisor clean
-- [ ] `.env.local` written (URL + publishable key only)
+- [x] Security advisor: one intended warning (delete_my_account is SECURITY DEFINER so users can delete their own account; it only touches the caller)
+- [x] `.env.local` written (URL + publishable key only)
 
 ### 5. Extraction engine (`src/lib/extract/`)
 - [x] Test dictionary + categories
@@ -67,15 +67,15 @@ from the first unchecked box, and ticks boxes as it finishes them.
 
 ### 7. Ship
 - [x] Lint, type check, tests (39), production build all pass
-- [ ] Private GitHub repo created and pushed
-- [ ] Vercel project deployed to production with env vars
+- [ ] Pushed to the owner's public repo https://github.com/sps1590/MedRecord
+- [x] Vercel project deployed to production with env vars
 - [ ] Vercel connected to GitHub for auto-deploy
 
 ### 8. Verify
-- [ ] RLS isolation test (user A cannot read user B)
+- [x] RLS isolation test (user A cannot read user B), run in a rolled-back transaction
 - [ ] Browser check: phone, tablet, desktop sizes
 - [x] Sample-report OCR check (made-up data only): all 13 tests and the header read from a clean and a tilted image
-- [ ] README written with run / deploy instructions
+- [x] README written with run / deploy instructions
 - [ ] Status set to DONE and auto-resume task disabled
 
 ## Notes for a resuming session
@@ -91,3 +91,5 @@ from the first unchecked box, and ticks boxes as it finishes them.
 - Spec v2 written. Packages installed, shadcn (Radix, preset nova) added.
 - Extraction engine written in `src/lib/extract/` with 28 passing unit tests.
 - 2026-12-11: all screens built and committed; build passes with partial prerendering. OCR check on made-up images passed; decimal-point repair added. Waiting on GitHub and Supabase sign-ins.
+- 2026-12-11: Supabase project created, migration applied, RLS test passed. Deployed to https://reportstore.vercel.app. Owner asked for the existing public repo sps1590/MedRecord and no Docker. Waiting on GitHub sign-in (gh device code) and on turning off Confirm email.
+
