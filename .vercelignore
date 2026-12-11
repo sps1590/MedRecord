@@ -4,3 +4,5 @@
 node_modules
 .next
 public/pdf.worker.min.mjs
+test-samples
+public/__test__

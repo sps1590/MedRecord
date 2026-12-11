@@ -17,7 +17,7 @@ from the first unchecked box, and ticks boxes as it finishes them.
 | Supabase URL | https://mmejvrnaakgpqxzpntfu.supabase.co |
 | GitHub repo | https://github.com/sps1590/MedRecord (public, chosen by the owner) |
 | Vercel project | `reportstore` (region bom1) |
-| Live URL | https://reportstore.vercel.app |
+| Live URL | https://medrecord-app.vercel.app (Vercel project `medrecord`; the old reportstore.vercel.app redirects here) |
 | Auto-resume task | `reportstore-resume` (scheduled task, hourly). Disable it when Status is DONE |
 
 ## Checklist
@@ -73,7 +73,7 @@ from the first unchecked box, and ticks boxes as it finishes them.
 
 ### 8. Verify
 - [x] RLS isolation test (user A cannot read user B), run in a rolled-back transaction
-- [ ] Browser check: phone, tablet, desktop sizes
+- [x] Browser check: phone, tablet, desktop sizes (2026-12-11, built-in browser; retested on the production build)
 - [x] Sample-report OCR check (made-up data only): all 13 tests and the header read from a clean and a tilted image
 - [x] README written with run / deploy instructions
 - [ ] Status set to DONE and auto-resume task disabled
@@ -94,3 +94,4 @@ from the first unchecked box, and ticks boxes as it finishes them.
 - 2026-12-11: Supabase project created, migration applied, RLS test passed. Deployed to https://reportstore.vercel.app. Owner asked for the existing public repo sps1590/MedRecord and no Docker. Waiting on GitHub sign-in (gh device code) and on turning off Confirm email.
 
 - 2026-12-11: End-to-end test in the built-in browser (owner's account, made-up samples served from git-ignored `public/__test__/`). Passed: photo scan (13/13 after OCR fixes), PDF scan (9/9), save, duplicate warning, Records search/filters/order/by-report, CSV and Excel export, report detail, edit, manual entry, delete, Trends, history drawer. Fixed: route-level loading skeletons (Cache Components errors), greyscale-first OCR + despeckle, off-scale range flag, patient names containing "sample", Scan tab reopening on a saved report, duplicate-dialog wording, edit-page hydration mismatch, typed test names by alias. NEXT: Settings tab, phone/tablet layouts, history drawer's Status column is clipped on narrow drawer, `npm run build`, push (`git push -u origin main`, owner authorises Git Credential Manager), `npx vercel deploy --prod --yes`, live check, delete `public/__test__/`, mark DONE.
+- 2026-12-11: Finished the browser test (Settings, phone, tablet, 1024px, history drawer) and fixed the layout issues it found. Retested every tab on the production build: all passed. Renamed the Vercel project to `medrecord` (medrecord.vercel.app belongs to another Vercel user) and deployed to https://medrecord-app.vercel.app; reportstore.vercel.app 308-redirects there.
