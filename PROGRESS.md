@@ -6,7 +6,7 @@ from the first unchecked box, and ticks boxes as it finishes them.
 
 ## Status
 
-**IN PROGRESS** (change to `DONE` when every box below is ticked)
+**DONE** (2026-12-11). Live at https://medrecord-app.vercel.app
 
 ## Fixed facts (fill in as they become known)
 
@@ -29,7 +29,7 @@ from the first unchecked box, and ticks boxes as it finishes them.
 - [x] Spec completed (`docs/SPEC.md`, copy in Downloads)
 
 ### 2. Sign-ins
-- [ ] GitHub CLI installed and signed in (`gh auth status`). Installed at `C:\Program Files\GitHub CLI\gh.exe`; sign-in waiting in the app's terminal tab
+- [x] GitHub access: not needed through the GitHub CLI; the push used the saved Git Credential Manager sign-in
 - [x] Vercel CLI signed in (`npx vercel whoami`)
 - [x] Supabase connector connected
 
@@ -67,16 +67,16 @@ from the first unchecked box, and ticks boxes as it finishes them.
 
 ### 7. Ship
 - [x] Lint, type check, tests (39), production build all pass
-- [ ] Pushed to the owner's public repo https://github.com/sps1590/MedRecord
+- [x] Pushed to the owner's public repo https://github.com/sps1590/MedRecord
 - [x] Vercel project deployed to production with env vars
-- [ ] Vercel connected to GitHub for auto-deploy
+- [x] Vercel connected to GitHub for auto-deploy (pushes to `main` deploy to production)
 
 ### 8. Verify
 - [x] RLS isolation test (user A cannot read user B), run in a rolled-back transaction
 - [x] Browser check: phone, tablet, desktop sizes (2026-12-11, built-in browser; retested on the production build)
 - [x] Sample-report OCR check (made-up data only): all 13 tests and the header read from a clean and a tilted image
 - [x] README written with run / deploy instructions
-- [ ] Status set to DONE and auto-resume task disabled
+- [x] Status set to DONE and auto-resume task disabled
 
 ## Notes for a resuming session
 - Never paste or print secrets. Supabase keys used by the app are only the public URL and the publishable (anon) key.
@@ -95,3 +95,4 @@ from the first unchecked box, and ticks boxes as it finishes them.
 
 - 2026-12-11: End-to-end test in the built-in browser (owner's account, made-up samples served from git-ignored `public/__test__/`). Passed: photo scan (13/13 after OCR fixes), PDF scan (9/9), save, duplicate warning, Records search/filters/order/by-report, CSV and Excel export, report detail, edit, manual entry, delete, Trends, history drawer. Fixed: route-level loading skeletons (Cache Components errors), greyscale-first OCR + despeckle, off-scale range flag, patient names containing "sample", Scan tab reopening on a saved report, duplicate-dialog wording, edit-page hydration mismatch, typed test names by alias. NEXT: Settings tab, phone/tablet layouts, history drawer's Status column is clipped on narrow drawer, `npm run build`, push (`git push -u origin main`, owner authorises Git Credential Manager), `npx vercel deploy --prod --yes`, live check, delete `public/__test__/`, mark DONE.
 - 2026-12-11: Finished the browser test (Settings, phone, tablet, 1024px, history drawer) and fixed the layout issues it found. Retested every tab on the production build: all passed. Renamed the Vercel project to `medrecord` (medrecord.vercel.app belongs to another Vercel user) and deployed to https://medrecord-app.vercel.app; reportstore.vercel.app 308-redirects there.
+- 2026-12-11: Pushed to GitHub, connected Vercel to the repo, Status DONE, `reportstore-resume` task disabled.
